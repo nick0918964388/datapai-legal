@@ -44,7 +44,8 @@ footer p{margin:0 0 6px}
 <body>
 <main>
 <p class="sub"><a href="https://www.facebook.com/61592269466689" target="_blank" rel="noopener">數據派投資筆記</a>｜免費工具</p>
-<h1>槓桿 ETF 壓力測試</h1>
+<h1>槓桿 ETF 壓力測試 <span style="font-size:.5em;font-weight:700;vertical-align:middle;padding:.15em .6em;border-radius:999px;background:#1baf7a;color:#fff;white-space:nowrap">免費</span></h1>
+<p class="sub" style="margin-top:2px">不用錢、不用註冊，手機打開就能算。</p>
 <p>正 2 放久了會怎樣？不看平均，先看最爛的那一次。</p>
 <p class="sub">用台股 59 年的每日資料，把你的配置從每一個月都買一次，看結果。</p>
 
@@ -92,7 +93,7 @@ footer p{margin:0 0 6px}
       <label class="chk"><input type="checkbox" id="consent" required> <span>我同意收到數據派投資筆記的每週摘要和工具更新，可以隨時退訂。<a href="https://nick0918964388.github.io/datapai-legal/" target="_blank" rel="noopener">隱私政策</a></span></label>
       <button type="submit" class="share" id="subBtn">打開完整結果</button>
       <p class="sub" id="subMsg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
-      <p class="sub" style="margin:6px 0 0">只存 email。不賣、不給第三方。</p>
+      <p class="sub" style="margin:6px 0 0">留 email 也是免費的，不會收費。只存 email，不賣、不給第三方。</p>
     </form>
   </div>
   <p id="capDone" hidden>已打開。每週摘要會寄到你的信箱。</p>
@@ -193,7 +194,7 @@ $('shareBtn').addEventListener('click',async()=>{const amt=Math.max(0,parseFloat
   try{if(navigator.share){await navigator.share({title:'槓桿 ETF 壓力測試',text,url});return}}catch(e){if(e&&e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url)}catch(e){const t=document.createElement('textarea');t.value=text+' '+url;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
   b.textContent='已複製連結';setTimeout(()=>{b.textContent='分享這個結果'},2000)});
-const SUB_URL='https://datapai-subscribe.nickall.workers.dev/subscribe';
+const SUB_URL=/(^|\.)nickai\.cc$/.test(location.hostname)?'/subscribe':'https://datapai-subscribe.nickall.workers.dev/subscribe';   // same origin on 2x.nickai.cc
 function unlock(done){const L=$('locked');L.classList.remove('lock');L.removeAttribute('aria-hidden');if(done){$('capForm').hidden=true;$('capDone').hidden=false}else{$('capture').hidden=true}}
 (function(){let open=false;try{open=localStorage.getItem('dp_sub')==='1'}catch(e){}
   try{if(new URLSearchParams(location.search).get('k')==='1')open=true}catch(e){}
