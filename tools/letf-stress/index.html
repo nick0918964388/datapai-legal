@@ -32,6 +32,11 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .note{color:var(--sub);font-size:13px;margin:-6px 2px 0}
 .share{display:block;width:100%;padding:13px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer;margin-top:8px}
+.cap{border-color:var(--blue)}.cap input[type=email]{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:15px;margin:12px 0 4px}.chk input{margin-top:5px;width:18px;height:18px;flex:none}
+.lock{filter:blur(7px);opacity:.45;pointer-events:none;user-select:none}
+.share:disabled{opacity:.6;cursor:default}
 footer{color:var(--sub);font-size:13px;line-height:1.7;margin-top:22px}
 footer p{margin:0 0 6px}
 </style>
@@ -75,8 +80,25 @@ footer p{margin:0 0 6px}
   <div class="read" id="mRead"></div>
 </section>
 
-<!-- EMAIL CAPTURE PLACEHOLDER: the sign-up form goes here once the user has chosen where addresses are stored (Substack / 方格子 / Patreon ...). Hidden until then; do not collect anything before that decision. -->
-<section id="capture" class="card" hidden></section>
+<!-- EMAIL CAPTURE ("half lock", 2026-12-16): blocks 三 / 四 and the share button stay blurred until the visitor signs up. The only network call of this page is the POST below. -->
+<section id="capture" class="card cap">
+  <div id="capForm">
+    <h2>留 email，打開完整結果</h2>
+    <p>放 <span id="capN"></span> 年後錢會落在哪個範圍（扇形圖）、和全部買原型比的勝率，還有之後的新工具。</p>
+    <form id="subForm">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+      <input class="hp" type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk"><input type="checkbox" id="consent" required> <span>我同意收到數據派投資筆記的每週摘要和工具更新，可以隨時退訂。<a href="https://nick0918964388.github.io/datapai-legal/" target="_blank" rel="noopener">隱私政策</a></span></label>
+      <button type="submit" class="share" id="subBtn">打開完整結果</button>
+      <p class="sub" id="subMsg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+      <p class="sub" style="margin:6px 0 0">只存 email。不賣、不給第三方。</p>
+    </form>
+  </div>
+  <p id="capDone" hidden>已打開。每週摘要會寄到你的信箱。</p>
+</section>
+
+<div id="locked" class="lock" aria-hidden="true">
 
 <section class="card" aria-live="polite">
   <h2>三、<span id="fTitle"></span></h2>
@@ -96,6 +118,7 @@ footer p{margin:0 0 6px}
 
 <p class="note" style="margin-top:14px">這是歷史數字，不是預測，也不是投資建議。</p>
 <button type="button" class="share" id="shareBtn">分享這個結果</button>
+</div>
 
 <footer>
   <p><b>怎麼算的</b></p>
@@ -170,8 +193,22 @@ $('shareBtn').addEventListener('click',async()=>{const amt=Math.max(0,parseFloat
   try{if(navigator.share){await navigator.share({title:'槓桿 ETF 壓力測試',text,url});return}}catch(e){if(e&&e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url)}catch(e){const t=document.createElement('textarea');t.value=text+' '+url;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
   b.textContent='已複製連結';setTimeout(()=>{b.textContent='分享這個結果'},2000)});
+const SUB_URL='https://datapai-subscribe.nickall.workers.dev/subscribe';
+function unlock(done){const L=$('locked');L.classList.remove('lock');L.removeAttribute('aria-hidden');if(done){$('capForm').hidden=true;$('capDone').hidden=false}else{$('capture').hidden=true}}
+(function(){let open=false;try{open=localStorage.getItem('dp_sub')==='1'}catch(e){}
+  try{if(new URLSearchParams(location.search).get('k')==='1')open=true}catch(e){}
+  if(open)unlock(false)})();
+$('subForm').addEventListener('submit',async e=>{e.preventDefault();const f=$('subForm'),b=$('subBtn'),m=$('subMsg');
+  if(!f.checkValidity()){f.reportValidity();return}
+  b.disabled=true;m.textContent='';
+  try{const r=await fetch(SUB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),source:'letf-stress',consent:$('consent').checked,website:$('website').value})});
+    let j={};try{j=await r.json()}catch(_){}
+    if(j.ok){try{localStorage.setItem('dp_sub','1')}catch(_){}unlock(true);return}
+    m.textContent=j.err==='email'?'email 格式不對，再看一次。':j.err==='consent'?'要先勾選同意，才能寄給你。':'送不出去，等一下再試。';b.disabled=false}
+  catch(err){m.textContent='送不出去，等一下再試。';b.disabled=false}});
 function draw(){
   const amt=Math.max(0,parseFloat($('amt').value)||0),c=D.cells[st.share+'|'+st.years+'|'+st.filt],m=D.meta;
+  $('capN').textContent=st.years;
   press($('years'),st.years);press($('filt'),st.filt);
   $('shareTxt').textContent=st.share/10+' 成（'+st.share+'%）';
   $('shareNote').textContent='正 2 '+fmt(amt*st.share/100)+'，現金 '+fmt(amt*(100-st.share)/100)+'。'+(st.share==50?'一半正 2 加一半現金，漲跌大約等於全部買原型。':st.share>50?'漲跌比全部買原型大。':st.share==0?'全部現金。':'漲跌比全部買原型小。');
