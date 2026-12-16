@@ -29,13 +29,16 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .read{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
 .fan svg{display:block;width:100%;height:auto}.fan text{fill:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}.fan .tk{fill:var(--sub);font-size:10px}
 .bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--blue)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.note{color:var(--sub);font-size:13px;margin:-6px 2px 0}
+.share{display:block;width:100%;padding:13px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer;margin-top:8px}
 footer{color:var(--sub);font-size:13px;line-height:1.7;margin-top:22px}
 footer p{margin:0 0 6px}
 </style>
 </head>
 <body>
 <main>
-<p class="sub">數據派投資筆記｜免費工具</p>
+<p class="sub"><a href="https://www.facebook.com/61592269466689" target="_blank" rel="noopener">數據派投資筆記</a>｜免費工具</p>
 <h1>槓桿 ETF 壓力測試</h1>
 <p>正 2 放久了會怎樣？不看平均，先看最爛的那一次。</p>
 <p class="sub">用台股 59 年的每日資料，把你的配置從每一個月都買一次，看結果。</p>
@@ -61,6 +64,7 @@ footer p{margin:0 0 6px}
   <div class="row"><span>同一段時間，全部買原型會變成</span><b id="wX1"></b></div>
   <div class="read" id="wRead"></div>
 </section>
+<p class="note">這是歷史數字，不是預測，也不是投資建議。</p>
 
 <section class="card" aria-live="polite">
   <h2>二、一般的情況</h2>
@@ -70,6 +74,9 @@ footer p{margin:0 0 6px}
   <div class="row"><span>中途最深的跌幅，一般是</span><b id="mMdd"></b></div>
   <div class="read" id="mRead"></div>
 </section>
+
+<!-- EMAIL CAPTURE PLACEHOLDER: the sign-up form goes here once the user has chosen where addresses are stored (Substack / 方格子 / Patreon ...). Hidden until then; do not collect anything before that decision. -->
+<section id="capture" class="card" hidden></section>
 
 <section class="card" aria-live="polite">
   <h2>三、<span id="fTitle"></span></h2>
@@ -87,6 +94,9 @@ footer p{margin:0 0 6px}
   <div class="read" id="bRead"></div>
 </section>
 
+<p class="note" style="margin-top:14px">這是歷史數字，不是預測，也不是投資建議。</p>
+<button type="button" class="share" id="shareBtn">分享這個結果</button>
+
 <footer>
   <p><b>怎麼算的</b></p>
   <p>資料：台灣加權指數每日收盤，<span id="fPeriod"></span>。來源 www.011.idv.tw/Taiex/FTaiex、Yahoo ^TWII。</p>
@@ -97,7 +107,7 @@ footer p{margin:0 0 6px}
   <p>均線出場：指數收盤低於 200 日均線，隔天起正 2 那一部分改放現金；收盤站回，隔天買回。沒有算買賣成本，也沒有設緩衝。實際做會比這裡差一些。</p>
   <p>沒有算：交易成本、稅、ETF 內扣費用、追蹤誤差。</p>
   <p>歷史不代表未來，僅供教育用途，非投資建議。</p>
-  <p>數據派投資筆記</p>
+  <p><a href="https://www.facebook.com/61592269466689" target="_blank" rel="noopener">數據派投資筆記</a>　<a href="https://www.threads.com/@73s.gapyear.forever" target="_blank" rel="noopener">Threads</a>　<a href="https://www.facebook.com/61592269466689" target="_blank" rel="noopener">Facebook 粉專</a></p>
 </footer>
 </main>
 <script>
@@ -132,14 +142,18 @@ function fan(c,amt){
   const xs=n<=5?[...Array(n+1).keys()]:n==10?[0,2,4,6,8,10]:n==15?[0,3,6,9,12,15]:[0,5,10,15,20];
   for(const i of xs)g+='<text class="tk" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+(i==0?'開始':'第 '+i+' 年')+'</text>';
   g+='<polygon points="'+band+'" fill="var(--blue)" opacity="0.10"/>';
-  g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+Y(amt).toFixed(1)+'" y2="'+Y(amt).toFixed(1)+'" stroke="var(--sub)" stroke-width="1" stroke-dasharray="4 3"/><text class="tk" x="'+(L+4)+'" y="'+(Y(amt)-4).toFixed(1)+'">本金</text>';
+  g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+Y(amt).toFixed(1)+'" y2="'+Y(amt).toFixed(1)+'" stroke="var(--sub)" stroke-width="1" stroke-dasharray="4 3"/>';
   const S=[['p90','var(--good)','好的情況'],['p50','var(--blue)','中間'],['p10','var(--bad)','差的情況']];
-  let ys=S.map(([k])=>Y(f[k][n]*amt));
-  for(let i=1;i<3;i++)if(ys[i]-ys[i-1]<24)ys[i]=ys[i-1]+24;
-  if(ys[2]>T+ph-2){const d=ys[2]-(T+ph-2);ys=ys.map(y=>y-d)}
-  S.forEach(([k,col,name],i)=>{g+='<polyline points="'+pts(k)+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+X(n)+'" cy="'+Y(f[k][n]*amt).toFixed(1)+'" r="3" fill="'+col+'"/>'
-    +'<line x1="'+(X(n)+4)+'" x2="'+(X(n)+9)+'" y1="'+Y(f[k][n]*amt).toFixed(1)+'" y2="'+(ys[i]-2).toFixed(1)+'" stroke="'+col+'" stroke-width="1"/>'
-    +'<text x="'+(X(n)+11)+'" y="'+(ys[i]-3).toFixed(1)+'">'+name+'</text><text x="'+(X(n)+11)+'" y="'+(ys[i]+9).toFixed(1)+'" font-weight="700">'+fmt(f[k][n]*amt)+'</text>'});
+  const lab=S.map(([k,col,name])=>({y0:Y(f[k][n]*amt),h:25,col,a:name,b:fmt(f[k][n]*amt),k}));
+  lab.push({y0:Y(amt),h:13,col:'var(--sub)',a:'本金 '+fmt(amt),b:null,k:null});
+  lab.sort((p,q)=>p.y0-q.y0);lab.forEach(o=>o.y=o.y0);
+  for(let i=1;i<lab.length;i++){const need=lab[i-1].y+lab[i-1].h/2+lab[i].h/2+2;if(lab[i].y<need)lab[i].y=need}
+  const last=lab[lab.length-1],over=last.y+last.h/2-(H-B-1);
+  if(over>0){last.y-=over;for(let i=lab.length-2;i>=0;i--){const lim=lab[i+1].y-lab[i+1].h/2-lab[i].h/2-2;if(lab[i].y>lim)lab[i].y=lim}}
+  const up=T+2-(lab[0].y-lab[0].h/2);if(up>0)lab.forEach(o=>o.y+=up);
+  S.forEach(([k,col])=>{g+='<polyline points="'+pts(k)+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+X(n)+'" cy="'+Y(f[k][n]*amt).toFixed(1)+'" r="3" fill="'+col+'"/>'});
+  lab.forEach(o=>{g+='<line x1="'+(X(n)+4)+'" x2="'+(X(n)+9)+'" y1="'+o.y0.toFixed(1)+'" y2="'+o.y.toFixed(1)+'" stroke="'+o.col+'" stroke-width="1"/>'
+    +(o.b?'<text x="'+(X(n)+11)+'" y="'+(o.y-2).toFixed(1)+'">'+o.a+'</text><text x="'+(X(n)+11)+'" y="'+(o.y+10).toFixed(1)+'" font-weight="700">'+o.b+'</text>':'<text class="tk" x="'+(X(n)+11)+'" y="'+(o.y+3.5).toFixed(1)+'">'+o.a+'</text>')});
   $('fan').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="放 '+n+' 年後資產範圍：差的情況 '+fmt(f.p10[n]*amt)+'，中間 '+fmt(f.p50[n]*amt)+'，好的情況 '+fmt(f.p90[n]*amt)+'">'+g+'</svg>';
   $('fAxis').textContent=log?'縱軸是倍數刻度（每一格差的是倍數，不是固定金額）。':'';
   $('fTitle').textContent='放 '+n+' 年後，錢會落在哪個範圍';
@@ -148,6 +162,14 @@ function fan(c,amt){
   const x=f.p10[n]*amt,y=f.p90[n]*amt;
   $('fRead').textContent='白話：10 次裡約 8 次會落在 '+fmt(x)+'到 '+fmt(y)+'之間；有 1 次比 '+fmt(x)+'更差，有 1 次比 '+fmt(y)+'更好。'+(x<amt?'差的那一次是賠錢的。':'');
 }
+function shareText(amt,c){const lose=c.worst<1;return '正 2 '+(st.share/10)+' 成、放 '+st.years+' 年'+(st.filt?'、跌破均線先出場':'')+'：最差的起點 '+fmt(amt)+(lose?'剩 ':'變成 ')+fmt(amt*c.worst)+'。'}
+function pageUrl(amt){const u=new URL(location.href);u.search='?amt='+amt+'&s='+st.share+'&y='+st.years+'&f='+st.filt;u.hash='';return u.toString()}
+(function(){try{const q=new URLSearchParams(location.search),a=parseFloat(q.get('amt')),s=parseInt(q.get('s')),y=parseInt(q.get('y')),f=parseInt(q.get('f'));
+  if(a>0&&a<1e7)$('amt').value=a;if(s>=0&&s<=100&&s%10==0){st.share=s;$('share').value=s}if([1,3,5,10,15,20].includes(y))st.years=y;if(f===0||f===1)st.filt=f}catch(e){}})();
+$('shareBtn').addEventListener('click',async()=>{const amt=Math.max(0,parseFloat($('amt').value)||0),c=D.cells[st.share+'|'+st.years+'|'+st.filt],url=pageUrl(amt),text=shareText(amt,c),b=$('shareBtn');
+  try{if(navigator.share){await navigator.share({title:'槓桿 ETF 壓力測試',text,url});return}}catch(e){if(e&&e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url)}catch(e){const t=document.createElement('textarea');t.value=text+' '+url;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  b.textContent='已複製連結';setTimeout(()=>{b.textContent='分享這個結果'},2000)});
 function draw(){
   const amt=Math.max(0,parseFloat($('amt').value)||0),c=D.cells[st.share+'|'+st.years+'|'+st.filt],m=D.meta;
   press($('years'),st.years);press($('filt'),st.filt);
@@ -164,6 +186,7 @@ function draw(){
   $('mMdd').textContent=c.mdd_median<-0.0005?'−'+(-c.mdd_median*100).toFixed(0)+'%':'沒有';
   $('mRead').textContent='白話：'+c.n+' 個起點由好排到壞，正中間那一個是 '+fmt(amt)+' 變 '+fmt(amt*c.median)+'。最好和最差差了 '+(c.best/c.worst>=10?Math.round(c.best/c.worst).toLocaleString('en-US'):(c.best/c.worst).toFixed(1))+' 倍。買在哪一年，比選哪一種配置影響更大。';
   fan(c,amt);
+  try{history.replaceState(null,'',pageUrl(amt))}catch(e){}
   $('bPct').textContent=pct(c.beat_1x)+' 的起點贏';$('bBar').style.width=(c.beat_1x*100)+'%';
   const w=Math.round(c.beat_1x*10);
   $('bRead').textContent=st.share==0?'白話：全部放現金，'+st.years+' 年下來只有約 '+w+' 成的起點贏過原型。現金不會大跌，但長期多半輸。':'白話：同一天買、放一樣久，你的配置每 10 次大約贏原型 '+w+' 次。原型同期排在正中間的結果是 '+fmt(amt)+' 變 '+fmt(amt*c.x1_median)+'。贏的次數多，不代表輸的那幾次受得了，請回頭看第一塊。';
